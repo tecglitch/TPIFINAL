@@ -81,7 +81,7 @@ function CreateEventPage() {
             <label className="flex items-center gap-2"><input type="radio" name="imageMode" className="radio radio-sm" checked={imageMode === 'url'} onChange={() => setImageMode('url')} /> Usar un enlace de imagen</label>
             <label className="flex items-center gap-2"><input type="radio" name="imageMode" className="radio radio-sm" checked={imageMode === 'file'} onChange={() => setImageMode('file')} /> Elegir archivo de la computadora</label>
           </div>
-          {imageMode === 'url' ? <label className="grid w-full gap-2"><span className="label-text">Enlace directo a una imagen (máximo 5 MB)</span><input name="imageUrl" type="url" className="input input-bordered w-full" defaultValue={editing ? editEvent.image || '' : ''} placeholder="https://..." /><span className="text-sm text-base-content/70">El peso del enlace se verifica al enviar. Si supera 5 MB, te avisaremos.</span></label> : <label className="grid w-full gap-2"><span className="label-text">Imagen JPG, PNG, WebP o AVIF (máximo 5 MB)</span><input name="imageFile" type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} className="file-input file-input-bordered w-full" aria-invalid={Boolean(imageInputError)} aria-describedby={imageInputError ? 'event-image-error' : undefined} onChange={(change) => {
+          {imageMode === 'url' ? <label className="grid w-full gap-2"><span className="label-text">Enlace directo a una imagen pública</span><input name="imageUrl" type="url" className="input input-bordered w-full" defaultValue={editing ? editEvent.image || '' : ''} placeholder="https://..." /><span className="text-sm text-base-content/70">Usá un enlace directo y público a la imagen; el archivo no se sube desde este formulario.</span></label> : <label className="grid w-full gap-2"><span className="label-text">Imagen JPG, PNG, WebP o AVIF (máximo 2,5 MB)</span><input name="imageFile" type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} className="file-input file-input-bordered w-full" aria-invalid={Boolean(imageInputError)} aria-describedby={imageInputError ? 'event-image-error' : undefined} onChange={(change) => {
             const selected = change.target.files?.[0] || null
             if (selected && !ACCEPTED_IMAGE_TYPES.includes(selected.type)) {
               setImageInputError('El formato no es compatible. Elegí una imagen JPG, PNG, WebP o AVIF.')
@@ -90,7 +90,7 @@ function CreateEventPage() {
               return
             }
             if (selected && selected.size > MAX_IMAGE_BYTES) {
-              setImageInputError('La imagen supera el límite de 5 MB. Elegí un archivo más liviano.')
+              setImageInputError('La imagen supera el límite de 2,5 MB. Elegí un archivo más liviano.')
               change.target.value = ''
               setImageFile(null)
               return
