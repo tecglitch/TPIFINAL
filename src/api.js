@@ -1,5 +1,5 @@
-const AUTH_API_URL = import.meta.env.VITE_AUTH_API_URL || 'http://localhost:8000'
-const EVENTS_API_URL = import.meta.env.VITE_EVENTS_API_URL || 'http://localhost:3000'
+const AUTH_API_URL = import.meta.env.VITE_AUTH_API_URL || (import.meta.env.PROD ? 'https://tpi-auth-api.vercel.app' : 'http://localhost:8000')
+const EVENTS_API_URL = import.meta.env.VITE_EVENTS_API_URL || (import.meta.env.PROD ? 'https://tpi-events-api.vercel.app' : 'http://localhost:3000')
 
 // Ejecuta una petición JSON común y convierte las respuestas no exitosas en errores.
 async function request(url, options = {}, fallbackMessage = 'No se pudo completar la operación') {
