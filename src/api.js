@@ -143,6 +143,14 @@ export function createAnniversary(anniversary, token) {
   })
 }
 
+export function updateAnniversaryDetails(id, anniversary, token) {
+  return request(`${EVENTS_API_URL}/anniversaries/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(anniversary),
+  })
+}
+
 export function updateAnniversaryStatus(id, data, token) {
   return request(`${EVENTS_API_URL}/anniversaries/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
@@ -158,3 +166,4 @@ export function deleteAnniversary(id, reason, token) {
     body: JSON.stringify({ reason }),
   })
 }
+
