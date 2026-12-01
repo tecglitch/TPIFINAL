@@ -182,9 +182,11 @@ function OrganizerAnniversary({ item, deleteAnniversary }) {
   }
   return <Card className="p-5 md:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="mt-1 text-sm">{item.day}/{item.month} · Presenta: <strong>{item.organization}</strong></p><p className="mt-1 text-sm text-base-content/70">{item.description}</p></div></div>
     {item.reviewNote && <p className="mt-4 rounded-box bg-base-200 p-3 text-sm"><strong>Detalle:</strong> {item.reviewNote}</p>}
+    {['pending', 'changes_requested'].includes(item.status) && <Link className="btn btn-primary mt-4 w-full sm:w-auto" to={`/efemerides/${item.id}/editar`}>{item.status === 'changes_requested' ? 'Corregir y reenviar' : 'Editar propuesta'}</Link>}
     {['pending', 'changes_requested', 'rejected'].includes(item.status) && <Button className="mt-4" variant="outline" onClick={remove}>Eliminar propuesta</Button>}
     {error && <p className="mt-3 text-sm text-error">{error}</p>}
   </Card>
 }
 
 export default OrganizerDashboardPage
+
