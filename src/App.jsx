@@ -48,6 +48,7 @@ function App() {
           <Route path="/administracion" element={<AdminDashboardPage />} />
           <Route path="/administracion/consultas" element={<ContactMessagesPage />} />
           <Route path="/efemerides/proponer" element={<AnniversaryProposalPage />} />
+          <Route path="/efemerides/:id/editar" element={<AnniversaryProposalPage />} />
           <Route path="/efemerides/:id" element={<AnniversaryDetailsPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
@@ -57,3 +58,4 @@ function App() {
 }
 
 export default App
+
