@@ -11,6 +11,7 @@ import {
   getAnniversaries,
   getEvents,
   updateAnniversaryStatus,
+  updateAnniversaryDetails as updateAnniversaryDetailsRequest,
   updateEventDetails as updateEventDetailsRequest,
   updateEventStatus,
 } from './api'
@@ -242,6 +243,13 @@ export function AppStateProvider({ children }) {
       setAnniversaryList((current) => [mapped, ...current.filter((item) => item.id !== mapped.id)])
       return mapped
     },
+    // Guarda correcciones de la efeméride y la devuelve a la cola de revisión.
+    editAnniversary: async (id, proposal) => {
+      const saved = await updateAnniversaryDetailsRequest(id, toApiAnniversary(proposal), session?.token)
+      const mapped = fromApiAnniversary(saved)
+      setAnniversaryList((current) => current.map((item) => String(item.id) === String(id) ? mapped : item))
+      return mapped
+    },
     // Actualiza el estado de moderación de una efeméride.
     updateAnniversary: async (id, updates) => {
       const saved = await updateAnniversaryStatus(id, {
@@ -263,3 +271,4 @@ export function AppStateProvider({ children }) {
 
   return <StateContext.Provider value={value}>{children}</StateContext.Provider>
 }
+
