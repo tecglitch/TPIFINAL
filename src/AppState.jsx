@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { anniversaries as initialAnniversaries, events as initialEvents } from './data/events'
 import {
   createAnniversary,
   createEvent,
   deleteAnniversary as deleteAnniversaryRequest,
   deleteEvent as deleteEventRequest,
-  addFavorite as addFavoriteRequest,
-  getFavorites,
-  removeFavorite as removeFavoriteRequest,
   getAnniversaries,
   getEvents,
   updateAnniversaryStatus,
@@ -115,14 +112,18 @@ export function AppStateProvider({ children }) {
   const [openDashboardPanels, setOpenDashboardPanels] = useState({})
   const resetDashboardPanels = useCallback(() => setOpenDashboardPanels({}), [])
   const [favoriteSlugs, setFavoriteSlugs] = useState(readFavorites)
+  const favoriteSlugsRef = useRef(favoriteSlugs)
   const [eventList, setEventList] = useState(initialEvents)
   const [anniversaryList, setAnniversaryList] = useState(initialAnniversaries)
 
   useEffect(() => {
-    if (!session) {
+    favoriteSlugsRef.current = favoriteSlugs
+    try {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteSlugs))
+    } catch {
+      // Los favoritos siguen funcionando en pantalla si el navegador bloquea el almacenamiento local.
     }
-  }, [favoriteSlugs, session])
+  }, [favoriteSlugs])
 
   useEffect(() => {
     if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
@@ -138,15 +139,6 @@ export function AppStateProvider({ children }) {
         if (error.status === 401) setSession(null)
       })
   }, [session?.token, session?.user?.role])
-
-  useEffect(() => {
-    if (!session?.token) return
-    getFavorites(session.token)
-      .then((result) => setFavoriteSlugs(result.favorites || []))
-      .catch((error) => {
-        if (error.status === 401) setSession(null)
-      })
-  }, [session?.token])
 
   useEffect(() => {
     getAnniversaries(session?.token, session?.user?.role === 'admin')
@@ -182,24 +174,16 @@ export function AppStateProvider({ children }) {
       setFavoriteSlugs(readFavorites())
     },
     favoriteSlugs,
-    // Actualiza la interfaz primero y revierte el cambio si falla la petición al backend.
-    toggleFavorite: async (slug) => {
-      const isSaved = favoriteSlugs.includes(slug)
-      setFavoriteSlugs((current) => isSaved
+    // Guarda favoritos en este navegador para que el comportamiento no dependa de la sesión.
+    toggleFavorite: (slug) => {
+      const current = favoriteSlugsRef.current
+      const isSaved = current.includes(slug)
+      const next = isSaved
         ? current.filter((item) => item !== slug)
-        : [...current, slug])
-      if (!session?.token) return true
-      try {
-        if (isSaved) await removeFavoriteRequest(slug, session.token)
-        else await addFavoriteRequest(slug, session.token)
-      } catch (error) {
-        setFavoriteSlugs((current) => isSaved
-          ? [...current, slug]
-          : current.filter((item) => item !== slug))
-        if (error.status === 401) setSession(null)
-        return false
-      }
-      return true
+        : [...current, slug]
+      favoriteSlugsRef.current = next
+      setFavoriteSlugs(next)
+      return !isSaved
     },
     eventList,
     // Envía una propuesta nueva y sincroniza la lista local con la respuesta.
