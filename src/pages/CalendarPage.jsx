@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import EventCard from '../components/EventCard'
 import EventFilters from '../components/EventFilters'
@@ -10,6 +10,13 @@ import { categories, isPublicEvent } from '../data/events'
 const emptyFilters = {
   query: '', organizer: '', category: '', ticketType: '', status: '',
   month: '', year: '', date: '', dateText: '', quickRange: '', multiDayOnly: false,
+}
+
+// Trata como pasados los eventos públicos cuyo horario de cierre ya terminó.
+function shouldMarkEventAsPast(event, now) {
+  if (!['published', 'suspended', 'rescheduled'].includes(event.status)) return false
+  const endAt = new Date(event.endAt || event.startAt)
+  return Number.isFinite(endAt.getTime()) && endAt <= now
 }
 
 // Normaliza una fecha al comienzo del día en la zona horaria local.
@@ -91,10 +98,18 @@ function CalendarPage() {
     query: params.get('q') || '',
     category: params.get('category') || '',
   }))
+  const [now, setNow] = useState(() => new Date())
   const { eventList, role } = useAppState()
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const calendarEvents = useMemo(() => eventList.map((event) => (
+    shouldMarkEventAsPast(event, now) ? { ...event, status: 'past' } : event
+  )), [eventList, now])
   const visibleEvents = role === 'admin'
-    ? eventList
-    : eventList.filter((event) => !['deleted', 'cancelled'].includes(event.status))
+    ? calendarEvents
+    : calendarEvents.filter((event) => !['deleted', 'cancelled'].includes(event.status))
   const years = [...new Set(visibleEvents.flatMap((event) => {
     const startYear = new Date(event.startAt).getFullYear()
     const endYear = new Date(event.endAt || event.startAt).getFullYear()
@@ -104,6 +119,7 @@ function CalendarPage() {
     const query = filters.query.trim().toLocaleLowerCase('es-AR')
     const organizerQuery = filters.organizer.trim().toLocaleLowerCase('es-AR')
     const quickRange = quickRangeBounds(filters.quickRange)
+    const explicitlyShowingPast = filters.status === 'past'
     return visibleEvents.filter((event) => isPublicEvent(event) || (role === 'admin' && ['deleted', 'cancelled'].includes(event.status))).filter((event) => {
       const organization = [event.organization, event.organizer?.name].join(' ').toLocaleLowerCase('es-AR')
       const text = [event.title, event.location, event.category, event.city, organization].join(' ').toLocaleLowerCase('es-AR')
@@ -113,6 +129,7 @@ function CalendarPage() {
         && (!filters.category || event.category === filters.category)
         && (!filters.ticketType || event.ticketType === filters.ticketType)
         && (!filters.status || event.status === filters.status)
+        && (explicitlyShowingPast || event.status !== 'past')
         && (!filters.date || eventOverlapsRange(event, ...dateInputRange(filters.date)))
         && (!quickRange || eventOverlapsRange(event, ...quickRange))
         && matchesMonthYear(event, filters.month, filters.year)
@@ -124,7 +141,7 @@ function CalendarPage() {
     <PageLayout>
       <div className="mx-auto max-w-[1400px] px-6 py-12 md:py-16">
         <SectionTitle eyebrow="Agenda local" title="Calendario de eventos" />
-        <p className="mb-5 text-base-content/70">Esta agenda muestra eventos publicados y sus estados públicos: suspendidos, reprogramados, cancelados o pasados. Las propuestas pendientes de revisión se ven solo en los paneles de organizador y administración.</p>
+        <p className="mb-5 text-base-content/70">Por defecto se muestran los eventos próximos. Los que ya terminaron figuran como pasados y podés consultarlos filtrando por estado. Las propuestas pendientes de revisión se ven solo en los paneles de organizador y administración.</p>
         <EventFilters filters={filters} onChange={setFilters} onClear={() => setFilters(emptyFilters)} categories={categories.map((category) => category.name)} years={years} />
         <p className="mb-4 text-sm text-base-content/70" aria-live="polite">{matches.length} {matches.length === 1 ? 'resultado' : 'resultados'}</p>
         {matches.length ? <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">{matches.map((event) => <EventCard key={event.slug} event={event} />)}</div> : <div className="rounded-box bg-base-100 p-10 text-center"><h3 className="text-xl font-bold">No encontramos coincidencias</h3><p className="mt-2 text-base-content/70">Probá cambiar la búsqueda o limpiar los filtros.</p></div>}
@@ -134,3 +151,4 @@ function CalendarPage() {
 }
 
 export default CalendarPage
+
