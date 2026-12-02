@@ -64,7 +64,7 @@ function OrganizerAccessPage() {
           />
         </label>
         <label className="grid w-full gap-2"><span className="label-text font-semibold">Contraseña</span><input name="password" className="input input-bordered w-full" type="password" required /></label>
-        <Button type="submit" disabled={loading}>{loading ? 'Ingresando...' : 'Ingresar'}</Button>
+        <Button type="submit" loading={loading}>{loading ? 'Ingresando...' : 'Ingresar'}</Button>
       </form>
       <p className="mt-5 text-sm">¿Todavía no tenés cuenta? <Link className="link link-primary" to="/registro">Registrá tu organización</Link></p>
     </Card>

@@ -98,7 +98,7 @@ function AnniversaryProposalPage() {
         <p className="text-sm text-base-content/70">El servidor la optimizará a WebP de 1200 × 675 px.</p>
       </fieldset>
       {editing && item.status === 'changes_requested' && item.reviewNote && <p className="rounded-box bg-warning/15 p-4 text-sm"><strong>Detalle solicitado:</strong> {item.reviewNote}</p>}
-      <p className="rounded-box bg-info/10 p-4 text-sm">Al enviar, la efeméride quedará pendiente de revisión. Podés seguir su estado desde «Panel organizador».</p>{error && <p role="alert" className="rounded-box bg-error/15 p-4 text-sm text-error">{error}</p>}<Button type="submit" disabled={loading}>{loading ? 'Guardando...' : editing ? 'Guardar y reenviar a revisión' : 'Enviar a revisión'}</Button>
+      <p className="rounded-box bg-info/10 p-4 text-sm">Al enviar, la efeméride quedará pendiente de revisión. Podés seguir su estado desde «Panel organizador».</p>{error && <p role="alert" className="rounded-box bg-error/15 p-4 text-sm text-error">{error}</p>}<Button type="submit" loading={loading}>{loading ? 'Guardando...' : editing ? 'Guardar y reenviar a revisión' : 'Enviar a revisión'}</Button>
     </form></Card>}
   </section></PageLayout>
 }

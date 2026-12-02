@@ -52,6 +52,7 @@ function fromApiEvent(event) {
     previousEndAt: event.previous_end_at,
     ticketType: event.ticket_type,
     ticketUrl: event.ticket_url,
+    changeRequest: event.change_request,
     submittedAt: event.submitted_at,
     reviewNote: event.review_note,
     organizer: {

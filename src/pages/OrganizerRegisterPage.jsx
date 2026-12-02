@@ -49,7 +49,7 @@ function OrganizerRegisterPage() {
       <label className="form-control"><span className="label-text mb-1 font-semibold">Sitio web (opcional)</span><input className="input input-bordered" type="url" placeholder="https://" /></label>
       <label className="form-control md:col-span-2"><span className="label-text mb-1 font-semibold">Descripción de la organización (opcional)</span><textarea className="textarea textarea-bordered" rows="3" /></label>
       {error && <p className="rounded-box bg-error/15 p-3 text-sm text-error md:col-span-2">{error}</p>}
-      <Button className="md:col-span-2" type="submit" disabled={loading}>{loading ? 'Creando cuenta...' : 'Crear cuenta'}</Button>
+      <Button className="md:col-span-2" type="submit" loading={loading}>{loading ? 'Creando cuenta...' : 'Crear cuenta'}</Button>
     </form><p className="mt-5 text-sm">¿Ya tenés acceso? <Link className="link link-primary" to="/acceso">Ir al acceso</Link></p></Card>}
   </section></PageLayout>
 }

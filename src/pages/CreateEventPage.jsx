@@ -113,7 +113,7 @@ function CreateEventPage() {
       </fieldset>
       {error && <p className="rounded-box bg-error/15 p-4 text-sm text-error">{error}</p>}
       {editing && isPublicEvent(editEvent) && <p className="rounded-box bg-warning/15 p-3 text-sm">Al enviar los cambios, el evento dejará de aparecer en la agenda pública hasta que administración vuelva a aprobarlo.</p>}
-      <div className="flex flex-wrap justify-end gap-3"><Link to={editing ? '/organizador' : '/calendario'}><Button type="button" variant="ghost">Cancelar</Button></Link><Button type="submit" disabled={loading}>{loading ? 'Guardando...' : editing ? 'Enviar cambios a revisión' : 'Enviar a revisión'}</Button></div>
+      <div className="flex flex-wrap justify-end gap-3"><Link to={editing ? '/organizador' : '/calendario'}><Button type="button" variant="ghost">Cancelar</Button></Link><Button type="submit" loading={loading}>{loading ? 'Guardando...' : editing ? 'Enviar cambios a revisión' : 'Enviar a revisión'}</Button></div>
     </form></Card>}
   </section></PageLayout>
 }

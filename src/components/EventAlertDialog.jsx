@@ -38,7 +38,10 @@ function EventAlertDialog({ dialogRef, slug, title, onClose, renderAction }) {
               <input className="input input-bordered w-full" type="email" name="email" autoComplete="email" maxLength={254} required />
             </label>
             {error && <p role="alert" className="text-sm text-error">{error}</p>}
-            <button type="submit" className="btn btn-primary justify-self-start" disabled={loading}>{loading ? 'Solicitando…' : 'Solicitar avisos'}</button>
+            <button type="submit" className="btn btn-primary justify-self-start" disabled={loading} aria-busy={loading || undefined}>
+              {loading && <span className="loading loading-spinner loading-xs" aria-hidden="true" />}
+              {loading ? 'Solicitando…' : 'Solicitar avisos'}
+            </button>
           </form>}
         <div className="modal-action flex-wrap">
           <form method="dialog">

@@ -76,7 +76,7 @@ function ContactPage() {
                 </p>
               )}
               {error && <p className="rounded-box bg-error/15 p-3 text-sm text-error">{error}</p>}
-              <Button type="submit" disabled={loading} className="mt-2 w-full sm:w-auto sm:justify-self-end">{loading ? 'Enviando...' : 'Enviar mensaje'}</Button>
+              <Button type="submit" loading={loading} className="mt-2 w-full sm:w-auto sm:justify-self-end">{loading ? 'Enviando...' : 'Enviar mensaje'}</Button>
             </form>
           </Card>
         </div>

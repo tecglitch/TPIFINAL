@@ -74,12 +74,26 @@ function AcceptedEvent({ event, deleteEvent }) {
 
 // Diálogo compartido para confirmar una eliminación con motivo obligatorio.
 function DeleteModal({ title, itemTitle, reason, setReason, loading, onCancel, onConfirm }) {
-  return <div className="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"><div className="modal-box"><h3 id="delete-modal-title" className="text-xl font-bold">{title}</h3><p className="mt-2 text-sm text-base-content/70">Se eliminará: {itemTitle}</p><label className="mt-4 grid gap-2"><span className="label-text font-semibold">Motivo de eliminación *</span><textarea className="textarea textarea-bordered" rows="3" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explicá por qué se elimina" autoFocus /></label><div className="modal-action"><Button variant="ghost" disabled={loading} onClick={onCancel}>Cancelar</Button><Button variant="neutral" disabled={!reason.trim() || loading} onClick={onConfirm}>{loading ? 'Eliminando...' : 'Confirmar eliminación'}</Button></div></div><div className="modal-backdrop" onClick={onCancel} /></div>
+  return <div className="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"><div className="modal-box"><h3 id="delete-modal-title" className="text-xl font-bold">{title}</h3><p className="mt-2 text-sm text-base-content/70">Se eliminará: {itemTitle}</p><label className="mt-4 grid gap-2"><span className="label-text font-semibold">Motivo de eliminación *</span><textarea className="textarea textarea-bordered" rows="3" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explicá por qué se elimina" autoFocus /></label><div className="modal-action"><Button variant="ghost" disabled={loading} onClick={onCancel}>Cancelar</Button><Button variant="neutral" disabled={!reason.trim()} loading={loading} onClick={onConfirm}>{loading ? 'Eliminando...' : 'Confirmar eliminación'}</Button></div></div><div className="modal-backdrop" onClick={onCancel} /></div>
 }
 
 function ReviewActions({ onReview, publishLabel, rejectLabel }) {
   const [reason, setReason] = useState('')
+  const [loadingStatus, setLoadingStatus] = useState('')
+  const [error, setError] = useState('')
   const reviewNote = reason.trim()
+
+  async function submitReview(updates) {
+    setError('')
+    setLoadingStatus(updates.status)
+    try {
+      await onReview(updates)
+    } catch (requestError) {
+      setError(requestError.message || 'No se pudo guardar la revisión.')
+    } finally {
+      setLoadingStatus('')
+    }
+  }
 
   return (
     <div className="grid gap-3 border-t border-base-300 pt-4">
@@ -88,10 +102,11 @@ function ReviewActions({ onReview, publishLabel, rejectLabel }) {
         <textarea className="textarea textarea-bordered w-full" rows="3" value={reason} onChange={(event) => setReason(event.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={Boolean(reviewNote)} onClick={() => onReview({ status: 'published', reviewNote: '' })}>{publishLabel}</Button>
-        <Button variant="outline" disabled={!reviewNote} onClick={() => onReview({ status: 'changes_requested', reviewNote })}>Solicitar cambios</Button>
-        <Button variant="neutral" disabled={!reviewNote} onClick={() => onReview({ status: 'rejected', reviewNote })}>{rejectLabel}</Button>
+        <Button loading={loadingStatus === 'published'} disabled={Boolean(reviewNote) || Boolean(loadingStatus)} onClick={() => submitReview({ status: 'published', reviewNote: '' })}>{loadingStatus === 'published' ? 'Publicando...' : publishLabel}</Button>
+        <Button variant="outline" loading={loadingStatus === 'changes_requested'} disabled={!reviewNote || Boolean(loadingStatus)} onClick={() => submitReview({ status: 'changes_requested', reviewNote })}>{loadingStatus === 'changes_requested' ? 'Enviando...' : 'Solicitar cambios'}</Button>
+        <Button variant="neutral" loading={loadingStatus === 'rejected'} disabled={!reviewNote || Boolean(loadingStatus)} onClick={() => submitReview({ status: 'rejected', reviewNote })}>{loadingStatus === 'rejected' ? 'Rechazando...' : rejectLabel}</Button>
       </div>
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
     </div>
   )
 }
@@ -99,7 +114,7 @@ function ReviewActions({ onReview, publishLabel, rejectLabel }) {
 // Presenta la ficha de la propuesta junto con las acciones de moderación.
 function ReviewEvent({ event, updateEvent }) {
   return (
-    <DashboardEventDetails event={event}>
+    <DashboardEventDetails event={event} showChangeRequest>
       <Link className="link link-primary w-fit text-sm" to={`/eventos/${event.slug}`}>Abrir ficha del evento</Link>
       <ReviewActions onReview={(updates) => updateEvent(event.slug, updates)} publishLabel="Aprobar y publicar" rejectLabel="Rechazar propuesta" />
     </DashboardEventDetails>
